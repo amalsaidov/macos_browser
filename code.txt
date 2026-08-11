@@ -1,0 +1,67 @@
+#!/bin/bash
+
+OUTPUT="$HOME/Desktop/BrowserData.txt"
+: > "$OUTPUT"
+
+extract_urls() {
+    browser="$1"
+    datatype="$2"
+    path="$3"
+
+    [ -e "$path" ] || return
+
+    echo "===== $browser / $datatype =====" >> "$OUTPUT"
+
+    strings "$path" 2>/dev/null \
+        | grep -Eo 'https?://[^[:space:]"<>]+' \
+        | sort -u \
+        >> "$OUTPUT"
+
+    echo "" >> "$OUTPUT"
+}
+
+# Google Chrome
+extract_urls \
+    "chrome" \
+    "history" \
+    "$HOME/Library/Application Support/Google/Chrome/Default/History"
+
+extract_urls \
+    "chrome" \
+    "bookmarks" \
+    "$HOME/Library/Application Support/Google/Chrome/Default/Bookmarks"
+
+# Microsoft Edge
+extract_urls \
+    "edge" \
+    "history" \
+    "$HOME/Library/Application Support/Microsoft Edge/Default/History"
+
+extract_urls \
+    "edge" \
+    "bookmarks" \
+    "$HOME/Library/Application Support/Microsoft Edge/Default/Bookmarks"
+
+# Firefox
+for profile in "$HOME"/Library/Application\ Support/Firefox/Profiles/*; do
+    [ -d "$profile" ] || continue
+
+    extract_urls \
+        "firefox" \
+        "history" \
+        "$profile/places.sqlite"
+done
+
+# Opera GX
+extract_urls \
+    "opera" \
+    "history" \
+    "$HOME/Library/Application Support/com.operasoftware.OperaGX/Default/History"
+
+extract_urls \
+    "opera" \
+    "bookmarks" \
+    "$HOME/Library/Application Support/com.operasoftware.OperaGX/Default/Bookmarks"
+
+echo "Saved locally:"
+echo "$OUTPUT"
